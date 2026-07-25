@@ -85,11 +85,31 @@ npm run start     # Preview production build
 npm run typecheck # tsc --noEmit
 ```
 
-## Related repos (local clones)
+## Vendored agent frameworks
 
-- `../openclaw` — OpenClaw personal AI assistant  
-- `../hermes-agent` or `~/.hermes/hermes-agent` — Hermes self-improving agent  
+OpenClaw and Hermes Agent are included as **git submodules** under `vendor/` for reference and future integration (tool-calling patterns, memory, device-local agents).
+
+| Path | Upstream |
+|---|---|
+| `vendor/openclaw` | [openclaw/openclaw](https://github.com/openclaw/openclaw) |
+| `vendor/hermes-agent` | [NousResearch/hermes-agent](https://github.com/nousresearch/hermes-agent) |
+
+### Clone with submodules
+
+```bash
+git clone --recurse-submodules https://github.com/cosmic-hydra/accesstwin.git
+# or after a normal clone:
+git submodule update --init --recursive
+```
+
+### Update submodules to latest upstream
+
+```bash
+git submodule update --remote --merge
+```
+
+AccessTwin’s MVP does **not** require building OpenClaw or Hermes to run. They are co-located so we can borrow architecture (tool registry, personal agent loop, canvas, skills/memory) while shipping the overlay demo independently.
 
 ## License
 
-MIT
+MIT (AccessTwin). OpenClaw and Hermes Agent retain their own upstream licenses — see each `vendor/*/LICENSE` or README.

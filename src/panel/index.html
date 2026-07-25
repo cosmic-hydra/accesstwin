@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AccessTwin</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="logo">
+          <span class="logo-orb"></span>
+          <h1>AccessTwin</h1>
+        </div>
+        <p class="tagline">Adaptive AI Operating Layer</p>
+        <div id="status-pill" class="status-pill">idle</div>
+      </header>
+
+      <section id="onboarding" class="card">
+        <h2>Welcome</h2>
+        <p class="lead">Respond however feels natural. I’ll adapt to you.</p>
+        <div class="input-row">
+          <input id="onboard-text" type="text" placeholder="Type a hello…" autocomplete="off" />
+          <button id="onboard-mic" type="button" title="Voice">🎤</button>
+        </div>
+        <div class="choice-row">
+          <button type="button" class="big-choice" data-input="mouse">Click me</button>
+          <button type="button" class="big-choice" data-input="keyboard">Press Enter</button>
+          <button type="button" class="big-choice" data-input="voice">Use voice</button>
+        </div>
+        <p class="hint">Your first action becomes your preferred input. Never asked again.</p>
+      </section>
+
+      <section id="permissions" class="card hidden">
+        <h2>Permissions</h2>
+        <p class="lead" id="perm-desc">AI can show overlays without asking.</p>
+        <div class="slider-wrap">
+          <input
+            id="perm-slider"
+            type="range"
+            min="0"
+            max="6"
+            step="1"
+            value="2"
+          />
+          <div class="slider-labels">
+            <span>Observe</span>
+            <span>Suggest</span>
+            <span>Draw</span>
+            <span>Speak</span>
+            <span>Click</span>
+            <span>Type</span>
+            <span>Auto</span>
+          </div>
+        </div>
+        <div class="level-badge" id="level-badge">Draw</div>
+
+        <label class="toggle-row">
+          <span>Pause AccessTwin</span>
+          <input id="pause-toggle" type="checkbox" />
+        </label>
+
+        <div class="actions">
+          <button id="btn-help" type="button" class="primary">Ask for help (⌃⇧Space)</button>
+          <button id="btn-nudge" type="button" class="ghost">Run demo nudge</button>
+        </div>
+
+        <div class="meta">
+          <p>Hotkeys: <kbd>⌃⇧Space</kbd> help · <kbd>⌃⇧A</kbd> panel</p>
+          <p id="agent-hint">Set <code>GEMINI_API_KEY</code> in <code>.env</code> for live vision.</p>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

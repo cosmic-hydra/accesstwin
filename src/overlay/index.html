@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AccessTwin Overlay</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="draw-canvas"></canvas>
+    <div id="buddy" class="buddy state-idle" aria-hidden="true">
+      <div class="buddy-body">
+        <div class="buddy-face">
+          <div class="eye left"><div class="pupil"></div></div>
+          <div class="eye right"><div class="pupil"></div></div>
+        </div>
+        <div class="buddy-glow"></div>
+      </div>
+      <svg class="buddy-pointer" viewBox="0 0 120 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#a78bfa" stop-opacity="1" />
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="20" x2="95" y2="20" stroke="url(#arrowGrad)" stroke-width="3" stroke-linecap="round" />
+        <polygon points="90,10 118,20 90,30" fill="#a78bfa" />
+      </svg>
+    </div>
+    <div id="thought-bubble" class="thought-bubble hidden">
+      <div class="thought-line observation"></div>
+      <div class="thought-line reasoning"></div>
+      <div class="thought-line action"></div>
+      <div class="thought-tail"></div>
+    </div>
+    <div id="prompt-card" class="prompt-card hidden">
+      <div class="prompt-text"></div>
+      <div class="prompt-choices"></div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,6 +1,0 @@
-[submodule "vendor/hermes-agent"]
-	path = vendor/hermes-agent
-	url = https://github.com/nousresearch/hermes-agent.git
-[submodule "vendor/openclaw"]
-	path = vendor/openclaw
-	url = https://github.com/openclaw/openclaw.git

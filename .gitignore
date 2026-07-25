@@ -4,5 +4,15 @@ dist/
 .DS_Store
 .env
 *.log
-memory/state.json
 .vite/
+**/memory/state.json
+**/userData/
+openclaw/node_modules/
+openclaw/ui/node_modules/
+openclaw/dist/
+openclaw/**/node_modules/
+hermes-agent/**/__pycache__/
+hermes-agent/**/.venv/
+hermes-agent/**/node_modules/
+hermes-agent/**/*.pyc
+.pnpm-store/

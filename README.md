@@ -1,115 +1,117 @@
-# AccessTwin — Adaptive AI Operating Layer
+# AccessTwin Monorepo
 
-> Hackathon MVP: a 10-minute demo of an event-driven AI companion that watches your screen, reasons with Gemini tool calling, and helps via an **AI Cursor Buddy** — not a chatbot.
+> **Adaptive AI Operating Layer** — OpenClaw as the main agent, Hermes for self-improvement, AccessTwin as the screen overlay **inside OpenClaw**.
 
-## What it is
+```
+                    ┌─────────────────────────────────────┐
+                    │           OpenClaw (main agent)     │
+                    │  gateway · channels · tool loop     │
+                    │  extensions/accesstwin  ← plugin    │
+                    │  apps/accesstwin        ← overlay   │
+                    └──────────────┬──────────────────────┘
+                                   │ bridge :18789
+                    ┌──────────────▼──────────────────────┐
+                    │     AccessTwin Electron overlay     │
+                    │  World State · Buddy · Canvas · TTS │
+                    └──────────────┬──────────────────────┘
+                                   │ learn events
+                    ┌──────────────▼──────────────────────┐
+                    │     Hermes Agent (self-improve)     │
+                    │  skill drafts · learning loop       │
+                    └─────────────────────────────────────┘
+```
 
-AccessTwin is a transparent Electron overlay that:
+## Layout
 
-1. **Captures** the screen only when something meaningful happens (window change, stuck signals, hotkey)
-2. Builds a **World State** abstraction (task, goal, attention — not raw pixels)
-3. Calls **Gemini 2.0 Flash** with function calling (`draw_overlay`, `show_thought`, `speak`, …)
-4. Executes tools through a **permission gate** (Observe → Automate)
-5. Renders help via the **AI Cursor Buddy** + canvas annotations + optional TTS
+```
+.
+├── openclaw/                      # OpenClaw — main personal AI agent
+│   ├── apps/accesstwin/           # ★ AccessTwin Electron MVP (overlay + panel)
+│   ├── extensions/accesstwin/     # ★ Plugin: tools + HTTP bridge + Hermes learn
+│   ├── extensions/…               # Upstream OpenClaw plugins
+│   └── src/                       # OpenClaw core
+├── hermes-agent/                  # Hermes — self-improving agent (skills loop)
+├── package.json                   # Monorepo scripts
+└── README.md
+```
 
-Inspired by patterns from [OpenClaw](https://github.com/openclaw/openclaw) (personal agent, canvas, device-local) and [Hermes Agent](https://github.com/nousresearch/hermes-agent) (tool registry, memory that grows with you) — reimagined as a *screen-native operating layer*.
+## What each piece does
 
-## Quick start
+| Piece | Responsibility |
+|---|---|
+| **OpenClaw** | Main agent runtime: multi-channel assistant, gateway, plugin tools. AccessTwin plugs in here. |
+| **`extensions/accesstwin`** | Registers `accesstwin_*` tools on the OpenClaw agent; local bridge API; calls Hermes after interventions. |
+| **`apps/accesstwin`** | Transparent always-on-top overlay: capture, World State, Gemini tool calling, AI Cursor Buddy. |
+| **Hermes Agent** | Closed learning loop — turns AccessTwin interventions into durable skills under `skills/accesstwin` / `memory/hermes-skills`. |
+
+## Quick start (demo overlay)
 
 ```bash
+git clone https://github.com/cosmic-hydra/accesstwin.git
 cd accesstwin
-cp .env.example .env
-# Add GEMINI_API_KEY from https://aistudio.google.com/apikey
-
 npm install
-npm run dev
+cp openclaw/apps/accesstwin/.env.example openclaw/apps/accesstwin/.env
+# Add GEMINI_API_KEY
+
+npm run accesstwin:dev
 ```
 
-**macOS permissions required:**
+Hotkeys: `⌃⇧Space` help · `⌃⇧A` panel · double-click buddy for help.
 
-- **Screen Recording** — System Settings → Privacy & Security → Screen Recording → AccessTwin / Electron
-- **Accessibility** — only if you raise permission to Click/Type (nut-js)
+## OpenClaw + Hermes (full stack)
 
-Without a Gemini key the app runs in **demo mode** (scripted tool calls for stuck/help scenarios).
+```bash
+# Terminal 1 — OpenClaw (loads extensions/accesstwin when enabled in config)
+cd openclaw
+pnpm install
+pnpm dev   # or your usual openclaw gateway flow
 
-## Hotkeys
+# Terminal 2 — Overlay
+npm run accesstwin:dev
 
-| Shortcut | Action |
-|---|---|
-| `⌃⇧Space` | Ask for help (forces a reasoning cycle) |
-| `⌃⇧A` | Show control panel |
-| Double-click buddy | Ask for help |
-
-## Architecture (MVP)
-
-```
-Triggers → Capture → World State → Gemini tools → Permission gate → Overlay
+# Hermes is invoked on learn events (skill drafts). Optional full Hermes CLI:
+cd hermes-agent && cat README.md
 ```
 
-~20 source files. No SQLite, no OCR pipeline — Gemini reads screenshots directly; memory is a JSON file.
+Plugin config (OpenClaw):
 
-### Project layout
-
+```json
+{
+  "plugins": {
+    "entries": {
+      "accesstwin": {
+        "enabled": true,
+        "config": {
+          "gatewayPort": 18789,
+          "enableHermesImprove": true,
+          "hermesPath": "../hermes-agent",
+          "appPath": "apps/accesstwin"
+        }
+      }
+    }
+  }
+}
 ```
-src/main/       Electron main: capture, world-state, agent, planner, tools, memory
-src/overlay/    Transparent always-on-top UI: buddy, canvas, thought bubbles, TTS
-src/panel/      Minimal onboarding + permission slider
-src/shared/     Types + IPC channel registry
-src/preload/    Secure bridges for overlay & panel
-```
 
-## Permission ladder
+## OpenClaw tools (main agent)
 
-| Level | Name | Allows |
-|---|---|---|
-| 0 | Observe | Silent learning |
-| 1 | Suggest | Thought bubbles |
-| 2 | **Draw** (default) | Highlights, arrows, dim/spotlight |
-| 3 | Speak | TTS |
-| 4 | Click | Mouse automation (nut-js) |
-| 5 | Type | Keyboard automation |
-| 6 | Automate | Multi-step chains |
+- `accesstwin_status` · `accesstwin_help` · `accesstwin_draw`
+- `accesstwin_thought` · `accesstwin_set_permission`
+- `accesstwin_learn` → **Hermes self-improve**
 
-## Demo scenarios
+## Attribution
 
-1. **Stuck user** — repeated focus in one region → thought bubble + glow/pulse  
-2. **Resumption** — window change with a remembered goal → “you were working on…”  
-3. **Permission escalation** — `request_permission` → user grants → click/type  
+- [OpenClaw](https://github.com/openclaw/openclaw) — personal AI assistant (vendored tree under `openclaw/`)
+- [Hermes Agent](https://github.com/nousresearch/hermes-agent) — self-improving agent (vendored under `hermes-agent/`)
+- AccessTwin — original overlay MVP by cosmic-hydra
+
+Upstream licenses apply to vendored trees; AccessTwin-authored code is MIT.
 
 ## Scripts
 
-```bash
-npm run dev       # HMR development
-npm run build     # Production compile
-npm run start     # Preview production build
-npm run typecheck # tsc --noEmit
-```
-
-## Vendored agent frameworks
-
-OpenClaw and Hermes Agent are included as **git submodules** under `vendor/` for reference and future integration (tool-calling patterns, memory, device-local agents).
-
-| Path | Upstream |
+| Script | Action |
 |---|---|
-| `vendor/openclaw` | [openclaw/openclaw](https://github.com/openclaw/openclaw) |
-| `vendor/hermes-agent` | [NousResearch/hermes-agent](https://github.com/nousresearch/hermes-agent) |
-
-### Clone with submodules
-
-```bash
-git clone --recurse-submodules https://github.com/cosmic-hydra/accesstwin.git
-# or after a normal clone:
-git submodule update --init --recursive
-```
-
-### Update submodules to latest upstream
-
-```bash
-git submodule update --remote --merge
-```
-
-AccessTwin’s MVP does **not** require building OpenClaw or Hermes to run. They are co-located so we can borrow architecture (tool registry, personal agent loop, canvas, skills/memory) while shipping the overlay demo independently.
-
-## License
-
-MIT (AccessTwin). OpenClaw and Hermes Agent retain their own upstream licenses — see each `vendor/*/LICENSE` or README.
+| `npm run accesstwin:dev` | Run overlay demo |
+| `npm run accesstwin:build` | Build overlay |
+| `npm run openclaw:install` | `pnpm install` in OpenClaw |
+| `npm run openclaw:dev` | OpenClaw dev |

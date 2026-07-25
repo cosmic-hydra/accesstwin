@@ -1,0 +1,46 @@
+{
+  "id": "accesstwin",
+  "name": "AccessTwin",
+  "description": "Adaptive AI Operating Layer: event-driven screen companion with AI Cursor Buddy, World State, and Hermes self-improvement.",
+  "catalog": { "featured": true, "order": 25 },
+  "activation": {
+    "onStartup": true
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "tools": [
+      "accesstwin_status",
+      "accesstwin_help",
+      "accesstwin_draw",
+      "accesstwin_thought",
+      "accesstwin_set_permission",
+      "accesstwin_learn"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "appPath": {
+        "type": "string",
+        "description": "Path to openclaw/apps/accesstwin (Electron overlay). Defaults to apps/accesstwin relative to OpenClaw root."
+      },
+      "hermesPath": {
+        "type": "string",
+        "description": "Path to hermes-agent checkout for self-improvement. Defaults to ../hermes-agent from monorepo root."
+      },
+      "gatewayPort": {
+        "type": "number",
+        "description": "Local HTTP bridge port for AccessTwin ↔ OpenClaw (default 18789)."
+      },
+      "autoStartOverlay": {
+        "type": "boolean",
+        "description": "Spawn the Electron overlay when the plugin loads (default false)."
+      },
+      "enableHermesImprove": {
+        "type": "boolean",
+        "description": "After interventions, ask Hermes to distill skills / behavior notes (default true)."
+      }
+    }
+  }
+}
